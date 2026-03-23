@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Users — Complaint Management System</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="cosmic-bg"><div class="stars"></div></div>
+<div class="app-layout">
+  <th:block th:replace="~{fragments/sidebars :: adminSidebar}"></th:block>
+  <div class="main-content">
+    <header class="topbar">
+      <div class="tb-left"><h1>User Management</h1><p>Roles · Approvals · Access control</p></div>
+      <div class="tb-right"><span class="role-chip admin">Admin</span></div>
+    </header>
+    <div class="page">
+      <div th:if="${success}" class="flash flash-success"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span th:text="${success}"></span></div>
+      <div th:if="${error}"   class="flash flash-error"><span th:text="${error}"></span></div>
+
+      <!-- Pending approvals -->
+      <div th:if="${!pendingStaff.isEmpty()}" style="margin-bottom:2rem">
+        <div class="sec-header"><div><div class="sec-title" style="color:#fde68a">⏳ Pending Staff Approvals</div><div class="sec-sub">Awaiting your approval to activate</div></div></div>
+        <div class="glass-card" style="border-color:rgba(251,191,36,.28)">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Name</th><th>Email</th><th>Applied</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr th:each="u:${pendingStaff}">
+                <td><div style="display:flex;align-items:center;gap:.7rem"><div class="avatar" style="width:29px;height:29px;font-size:.7rem" th:text="${#strings.substring(u.name,0,1)}"></div><span th:text="${u.name}"></span></div></td>
+                <td><span class="date-sm" th:text="${u.email}"></span></td>
+                <td><span class="date-sm" th:text="${#temporals.format(u.createdAt,'MMM dd, yyyy')}"></span></td>
+                <td>
+                  <form th:action="@{/admin/users/{id}/approve(id=${u.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-sm btn-success"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Approve</button>
+                  </form>
+                </td>
+              </tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- All users -->
+      <div class="sec-header"><div><div class="sec-title">All Users</div><div class="sec-sub">Manage roles and account status</div></div></div>
+      <div class="glass-card"><div class="table-wrap"><table>
+        <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr th:each="u:${users}">
+            <td><div style="display:flex;align-items:center;gap:.7rem"><div class="avatar" style="width:29px;height:29px;font-size:.7rem" th:text="${#strings.substring(u.name,0,1)}"></div><span th:text="${u.name}"></span></div></td>
+            <td><span class="date-sm" th:text="${u.email}"></span></td>
+            <td><span class="badge" th:classappend="'badge-'+${u.role.name()}" th:text="${u.role.name()}"></span></td>
+            <td><span class="badge" th:classappend="'badge-'+${u.accountStatus.name()}" th:text="${u.accountStatus.name().replace('_',' ')}"></span></td>
+            <td><span class="date-sm" th:text="${#temporals.format(u.createdAt,'MMM dd, yyyy')}"></span></td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:.38rem;min-width:200px">
+                <form th:action="@{/admin/users/{id}/role(id=${u.id})}" method="post">
+                  <div class="inline-form">
+                    <select name="role" class="inline-select">
+                      <option value="USER"  th:selected="${u.role.name()=='USER'}">USER</option>
+                      <option value="STAFF" th:selected="${u.role.name()=='STAFF'}">STAFF</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-assign">Set Role</button>
+                  </div>
+                </form>
+                <div class="inline-form">
+                  <form th:if="${u.accountStatus.name()!='BLOCKED'}" th:action="@{/admin/users/{id}/block(id=${u.id})}" method="post" data-confirm="Block this user?"><button type="submit" class="btn btn-sm btn-danger">Block</button></form>
+                  <form th:if="${u.accountStatus.name()=='BLOCKED'}"  th:action="@{/admin/users/{id}/unblock(id=${u.id})}" method="post"><button type="submit" class="btn btn-sm btn-success">Unblock</button></form>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table></div></div>
+    </div>
+  </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body></html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard — Complaint Management System</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="cosmic-bg"><div class="stars"></div></div>
+<div class="app-layout">
+
+  <th:block th:replace="~{fragments/sidebars :: adminSidebar}"></th:block>
+
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="tb-left"><h1>Mission Control</h1><p>All complaints · Assign · Delete · Manage</p></div>
+      <div class="tb-right">
+        <span class="role-chip admin">Admin</span>
+        <a th:href="@{/user/notifications}" class="notif-bell" title="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notifPill" class="notif-pill"></span>
+        </a>
+      </div>
+    </header>
+
+    <div class="page">
+      <div th:if="${success}" class="flash flash-success"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span th:text="${success}"></span></div>
+      <div th:if="${error}"   class="flash flash-error"><span th:text="${error}"></span></div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Complaints</div><div class="stat-val sv-purple" th:text="${totalComplaints}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Open</div><div class="stat-val sv-blue" th:text="${openComplaints}">0</div></div>
+        <div class="stat-card"><div class="stat-label">In Progress</div><div class="stat-val sv-cyan" th:text="${inProgress}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Resolved</div><div class="stat-val sv-green" th:text="${resolved}">0</div></div>
+        <div class="stat-card"><div class="stat-label">Escalated</div><div class="stat-val sv-red" th:text="${escalated}">0</div></div>
+        <div class="stat-card anon-card"><div class="stat-label">🛡 Anonymous</div><div class="stat-val sv-anon" th:text="${anonymousCount}">0</div></div>
+      </div>
+
+      <!-- Complaints table -->
+      <div class="sec-header">
+        <div><div class="sec-title">All Complaints</div><div class="sec-sub">Admin sees real identities. Anonymous flag shown for audit awareness.</div></div>
+      </div>
+
+      <div class="glass-card">
+        <div th:if="${complaints.isEmpty()}" class="empty">
+          <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <div class="empty-title">No Complaints</div><div class="empty-sub">All clear.</div>
+        </div>
+        <div class="table-wrap" th:if="${!complaints.isEmpty()}">
+          <table>
+            <thead><tr><th>ID</th><th>Complaint</th><th>Priority</th><th>Status</th><th>Submitted By</th><th>Assigned To</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr th:each="c : ${complaints}" th:classappend="${c.anonymous}?' anon-row':''">
+                <td><span class="mono-sm" th:text="'#'+${c.id}"></span></td>
+                <td>
+                  <div class="ct" th:text="${c.title}"></div>
+                  <div class="cd" th:text="${c.description}"></div>
+                  <!-- Anonymous pill visible to admin -->
+                  <div th:if="${c.anonymous}" style="margin-top:5px;">
+                    <span class="anon-pill">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      Anonymous Submission
+                    </span>
+                  </div>
+                  <div th:if="${c.imagePath!=null}" style="margin-top:5px;">
+                    <img th:src="${c.imagePath}" class="complaint-img" style="max-height:48px" onclick="this.style.maxHeight=this.style.maxHeight=='48px'?'200px':'48px'">
+                  </div>
+                </td>
+                <td><span class="badge" th:classappend="'badge-'+${c.priority.name()}" th:text="${c.priority.name()}"></span></td>
+                <td><span class="badge" th:classappend="'badge-'+${c.status.name()}" th:text="${c.status.name().replace('_',' ')}"></span></td>
+                <td>
+                  <!-- Admin always sees real name, plus optional reveal link -->
+                  <div th:if="${!c.anonymous}">
+                    <span th:text="${displayNames[c.id]}"></span>
+                  </div>
+                  <div th:if="${c.anonymous}" style="display:flex;flex-direction:column;gap:4px;">
+                    <span th:text="${displayNames[c.id]}" style="font-size:.82rem;font-weight:600;color:#fde68a"></span>
+                    <a th:href="@{/admin/complaints/{id}/reveal(id=${c.id})}" class="btn-reveal">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      View Full Identity
+                    </a>
+                  </div>
+                </td>
+                <td>
+                  <span th:if="${c.assignedTo!=null}" class="staff-name" th:text="${c.assignedTo.name}"></span>
+                  <span th:if="${c.assignedTo==null}"  class="unassigned">Unassigned</span>
+                </td>
+                <td><span class="date-sm" th:text="${#temporals.format(c.createdAt,'MMM dd, yyyy')}"></span></td>
+                <td>
+                  <div style="display:flex;flex-direction:column;gap:.4rem;min-width:220px;">
+                    <form th:action="@{/admin/complaints/{id}/assign(id=${c.id})}" method="post">
+                      <div class="inline-form">
+                        <select name="staffId" class="inline-select">
+                          <option value="">Select staff…</option>
+                          <option th:each="s:${staffList}" th:value="${s.id}" th:text="${s.name}"
+                                  th:selected="${c.assignedTo!=null and c.assignedTo.id==s.id}"></option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-assign">Assign</button>
+                      </div>
+                    </form>
+                    <form th:action="@{/admin/complaints/{id}/delete(id=${c.id})}" method="post" data-confirm="Delete this complaint? Cannot be undone.">
+                      <button type="submit" class="btn btn-sm btn-danger">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                        Delete
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div><!-- /page -->
+  </div><!-- /main-content -->
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

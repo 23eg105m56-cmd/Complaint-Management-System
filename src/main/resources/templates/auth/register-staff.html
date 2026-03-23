@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Registration — Complaint Management System</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body>
+<div class="cosmic-bg"><canvas id="starCanvas"></canvas><div class="stars"></div></div>
+<div class="auth-wrap"><div class="auth-box">
+  <div class="auth-brand">
+    <div class="auth-gem" style="background:linear-gradient(135deg,#f59e0b,#ec4899)">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <h1>Staff Registration</h1><p>Submit application for staff access</p>
+  </div>
+  <div class="auth-card">
+    <div class="flash flash-info" style="margin-bottom:1.4rem">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      Staff accounts require admin approval before login is permitted.
+    </div>
+    <div th:if="${error}" class="flash flash-error" style="margin-bottom:1.4rem" th:text="${error}"></div>
+    <form th:action="@{/auth/register-staff}" method="post">
+      <div class="form-group"><label class="auth-label">Full Name</label><input type="text" name="name" class="auth-input" placeholder="Your full name" required></div>
+      <div class="form-group"><label class="auth-label">Work Email</label><input type="email" name="email" class="auth-input" placeholder="you@enterprise.com" required></div>
+      <div class="form-group" style="margin-bottom:.5rem"><label class="auth-label">Password</label><input type="password" name="password" class="auth-input" placeholder="Min 6 characters" required minlength="6"></div>
+      <button type="submit" class="auth-btn" style="background:linear-gradient(135deg,#f59e0b,#ec4899)">Submit Application →</button>
+    </form>
+  </div>
+  <div class="auth-link"><a th:href="@{/auth/login}">← Back to Sign In</a></div>
+</div></div>
+<script th:src="@{/js/app.js}"></script>
+</body></html>
